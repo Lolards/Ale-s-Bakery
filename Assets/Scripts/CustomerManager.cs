@@ -96,7 +96,19 @@ public class CustomerManager : MonoBehaviour
 
     void Awake() { Instance = this; }
 
-    void OnDestroy() { if (Instance == this) Instance = null; }
+    void OnDestroy()
+    {
+        SaveEndlessRecordIfQuitting();   // al salir al menú, reintentar o cerrar el juego (cambia la escena)
+        if (Instance == this) Instance = null;
+    }
+
+    // En el infinito casi nunca se llega al final "normal": si el jugador sale a medias,
+    // sus puntos también cuentan para el récord
+    void SaveEndlessRecordIfQuitting()
+    {
+        if (GameSettings.HasLives && !GameOver && TotalScore > 0)
+            GameSettings.SubmitScore(GameSettings.Mode, TotalScore);
+    }
 
     void Start()
     {
